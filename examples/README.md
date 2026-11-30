@@ -147,6 +147,16 @@ about a minute per run. Each day lists its runs, one per SpikeGLX gate, with the
 | 2026-10-16 (`Processed_0`) | textures | gratings, direction | dot motion | gratings, spatial frequency | |
 | 2026-10-18 (`Processed_0`) | gratings, direction | checkerboard | sparse noise | textures & noise | |
 
+M26030 days are named `"M26030 2026-09-07"` and so on in `days`:
+
+| Day | `_g0` | `_g1` | `_g2` | `_g3` |
+|---|---|---|---|---|
+| M26030 2026-09-07 (`Processed_1`) | dot motion | gratings, spatial frequency | textures | |
+| M26030 2026-09-09 (`Processed_1`) | dot motion | gratings, direction | textures | (no stimulus) |
+
+On M26030's rig the photodiode follows the brightness of each texture, so its texture runs use `threshold=1600`
+instead of 2400.
+
 Spatial and temporal frequency runs are shown at two directions, so their conditions read e.g. `sf0.020 180`.
 
 To add a day, copy one of the entries in `days` and set its folders, `kilosort_dir` and the `kind` of each run:
