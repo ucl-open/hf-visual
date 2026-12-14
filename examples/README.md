@@ -149,13 +149,29 @@ about a minute per run. Each day lists its runs, one per SpikeGLX gate, with the
 
 M26030 days are named `"M26030 2026-09-07"` and so on in `days`:
 
-| Day | `_g0` | `_g1` | `_g2` | `_g3` |
-|---|---|---|---|---|
-| M26030 2026-09-07 (`Processed_1`) | dot motion | gratings, spatial frequency | textures | |
-| M26030 2026-09-09 (`Processed_1`) | dot motion | gratings, direction | textures | (no stimulus) |
+| Day | `_g0` | `_g1` | `_g2` | `_g3` | `_g4` | `_g5` |
+|---|---|---|---|---|---|---|
+| M26030 2026-09-03 (`Processed_1`) | dot motion | checkerboard | (checkerboard) | (1-min sparse noise, no frame log) | sparse noise | (checkerboard) |
+| M26030 2026-09-04 (`Processed_1`) | dot motion | gratings, direction | gratings, spatial frequency | | | |
+| M26030 2026-09-06 (`Processed_1`) | (no stimulus) | (no stimulus) | textures | gratings, temporal frequency | gratings, spatial frequency | |
+| M26030 2026-09-07 (`Processed_1`), DCZ | dot motion | gratings, spatial frequency | textures | | | |
+| M26030 2026-09-08 (`Processed_0`) | gratings, direction | checkerboard | (short sparse noise) | textures | sparse noise | |
+| M26030 2026-09-09 (`Processed_1`), DCZ | dot motion | gratings, direction | textures | (no stimulus) | | |
+| M26030 2026-09-10 (`Processed_2`) | checkerboard | sparse noise | gratings, spatial frequency | gratings, temporal frequency | dot motion | |
+| M26030 2026-09-11 (`Processed_1`), DCZ | sparse noise | checkerboard | gratings, temporal frequency | textures | gratings, direction | (checkerboard) |
+| M26030 2026-09-14 (`Processed_1`) | gratings, direction | gratings, spatial frequency | textures | (no stimulus) | | |
 
-On M26030's rig the photodiode follows the brightness of each texture, so its texture runs use `threshold=1600`
-instead of 2400.
+Gates in brackets are left out of the explorer. On M26030's rig the photodiode follows the brightness of each
+texture, so most of its texture runs use `threshold=1600` instead of 2400 (2026-09-14 works with 2400). The CatGT
+offsets file of 2026-09-03 lists no gate starts; they are worked out from the length of each gate's files.
+
+Sparse noise on 2026-09-10 is a finer 12 × 24 grid (`sparse_noise_shape=(12, 24)`). On 2026-09-03 and 2026-09-10
+the frame log is two frames out of step with the photodiode flips, so these runs set `frame_shift` (2 and -2): the
+shift that gives receptive fields (none at all without it).
+
+M26035 2026-12-09 (`"M26035 2026-12-09"`, `Processed_1`, run `20261209_1`) has four gates: g0 gratings, direction;
+g1 spatial frequency; g2 temporal frequency; g3 gratings, direction again (`Gratings2`). The two direction runs share a
+protocol, so they are picked with `start=0` and `start=-1`.
 
 Spatial and temporal frequency runs are shown at two directions, so their conditions read e.g. `sf0.020 180`.
 

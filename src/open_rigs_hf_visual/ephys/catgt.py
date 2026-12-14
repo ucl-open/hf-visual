@@ -206,6 +206,37 @@ def joined_gates(run_folder: str | Path, catgt: CatGTOutput) -> dict[str, list[i
     return result
 
 
+_GATE_FILES = {"nidq": "*.nidq.meta", "imap0": "*_imec0/*.imec0.ap.meta"}
+
+
+def offsets_from_gate_files(run_folder: str | Path, catgt: CatGTOutput) -> dict[str, np.ndarray]:
+    """Gate starts in the joined files, from the length of each gate's own files.
+
+    Some CatGT runs (M26030 2026-09-03) write a ``*_ct_offsets.txt`` with only the LFP line. CatGT
+    joins the gates end to end, so each gate starts where the ones before it end: the sum of their
+    ``fileTimeSecs``. Gates are those of ``-g=first,last`` that have the stream's files.
+    """
+    run_folder = Path(run_folder)
+    stem = re.sub(r"_g\d+$", "", run_folder.name)
+    match = re.search(r"-g=\d+,(\d+)", catgt.cmdline)
+    last = int(match.group(1)) if match else None
+    folders = {}
+    for folder in run_folder.parent.glob(f"{stem}_g*"):
+        number = re.search(r"_g(\d+)$", folder.name)
+        if number and int(number.group(1)) >= catgt.first_gate and (last is None or int(number.group(1)) <= last):
+            folders[int(number.group(1))] = folder
+    offsets = {}
+    for stream, pattern in _GATE_FILES.items():
+        durations = []
+        for gate in sorted(folders):
+            metas = sorted(folders[gate].glob(pattern))
+            if metas:
+                durations.append(float(read_meta(metas[0])["fileTimeSecs"]))
+        if durations:
+            offsets[stream] = np.concatenate([[0.0], np.cumsum(durations)[:-1]])
+    return offsets
+
+
 def load_gate_spikes(
     folder: str | Path,
     gate: int,
@@ -228,6 +259,9 @@ def load_gate_spikes(
     """
     catgt = load_catgt(folder)
     if run_folder is not None:
+        if "nidq" not in catgt.offsets or "imap0" not in catgt.offsets:
+            for stream, starts in offsets_from_gate_files(run_folder, catgt).items():
+                catgt.offsets.setdefault(stream, starts)
         catgt.joined_gates = joined_gates(run_folder, catgt)
     if kilosort is None:
         if catgt.kilosort_dir is None:

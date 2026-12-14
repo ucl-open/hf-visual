@@ -109,6 +109,7 @@ def load_run(
     photodiode_channel: str = "XA3",
     threshold: float = 2400,
     sparse_noise_shape: tuple[int, int] = (8, 16),
+    frame_shift: int = 0,
 ) -> StimulusRun:
     """Loads one stimulus run.
 
@@ -122,6 +123,10 @@ def load_run(
         root: For ``"textures"``: the open-rigs session folder (``ses-...``).
         photodiode_channel, threshold: NI-DAQ photodiode channel and edge threshold.
         sparse_noise_shape: Grid ``(rows, columns)`` of the sparse noise.
+        frame_shift: For sparse noise, which frame each photodiode flip shows: flip ``k`` shows
+            frame ``k - frame_shift``. ``2`` drops the first two flips (two flips before the
+            logged frames, as on M26030 2026-09-03); ``-2`` drops the first two logged frames
+            (M26030 2026-09-10). Pick the shift that gives the clearest receptive fields.
     """
     if kind not in KINDS:
         raise ValueError(f"kind must be one of {KINDS}, not {kind!r}")
@@ -160,6 +165,10 @@ def load_run(
                 # One frame per photodiode flip, in order (checked on M26031: receptive fields
                 # are far clearer than with a one-frame shift either way). The log can hold one
                 # frame more than there are flips.
+                if frame_shift > 0:
+                    events = events.iloc[frame_shift:]
+                elif frame_shift < 0:
+                    frames = frames[-frame_shift:]
                 n = min(len(frames), len(events))
                 events, frames = events.iloc[:n].copy(), frames[:n]
     duration = float(np.nanmedian(events["duration"]))
